@@ -17,6 +17,7 @@ add_library(
     src/ProcessLauncher.cpp
     src/ProcfsReader.cpp
     src/ProcessMonitor.cpp
+    src/CpuUsageCalculator.cpp
 )
 
 target_include_directories(

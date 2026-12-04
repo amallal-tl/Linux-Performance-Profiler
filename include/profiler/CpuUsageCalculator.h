@@ -19,5 +19,5 @@ namespace profiler{
 
         private:
             std::uint64_t clockTicksPerSecond_;
-    }
-};
+    };
+}
