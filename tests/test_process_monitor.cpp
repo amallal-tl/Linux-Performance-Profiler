@@ -6,6 +6,8 @@
 #include <unistd.h>
 
 #include "profiler/ProcessMonitor.h"
+#include "profiler/ProcfsReader.h"
+#include "profiler/ProcessSample.h"
 
 namespace{
     void check(bool condition, const char* message){
@@ -23,14 +25,14 @@ namespace{
 
         const pid_t currentPid = ::getpid();
 
-        std::vector<profiler::ProcessMetrics> samples;
+        std::vector<profiler::ProcessSample> samples;
 
         monitor.monitor(
             currentPid,
             std::chrono::milliseconds(100),
             3,
-            [&samples](const profiler::ProcessMetrics& metrics){
-                samples.push_back(metrics);
+            [&samples](const profiler::ProcessSample& sample){
+                samples.push_back(sample);
             }
         );
 
@@ -41,23 +43,28 @@ namespace{
 
         for(const auto& sample : samples){
             check(
-                sample.pid == currentPid,
+                sample.metrics.pid == currentPid,
                 "Incorrect PID in sample"
             );
 
             check(
-                sample.state != '\0',
+                sample.metrics.state != '\0',
                 "Invalid process state"
+            );
+
+            check(
+                !samples[0].cpuUsagePercent.has_value(),
+                "First sample should not have CPU usage"
             );
         }
 
         check(
-            samples[0].timestamp < samples[1].timestamp,
+            samples[0].metrics.timestamp < samples[0].metrics.timestamp,
             "Second sample timestamp must be later"
         );
 
         check(
-            samples[1].timestamp < samples[2].timestamp,
+            samples[1].metrics.timestamp < samples[2].metrics.timestamp,
             "Third sample timestamp must be later"
         );
 
@@ -83,7 +90,7 @@ namespace{
                 ::getpid(),
                 std::chrono::milliseconds(0),
                 3,
-                [](const profiler::ProcessMetrics&) {}
+                [](const profiler::ProcessSample&) {}
             );
         }
         catch (const std::invalid_argument&)
@@ -114,7 +121,7 @@ namespace{
                 ::getpid(),
                 std::chrono::milliseconds(100),
                 0,
-                [](const profiler::ProcessMetrics&) {}
+                [](const profiler::ProcessSample&) {}
             );
         }
         catch (const std::invalid_argument&)
