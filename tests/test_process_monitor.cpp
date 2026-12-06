@@ -51,15 +51,15 @@ namespace{
                 sample.metrics.state != '\0',
                 "Invalid process state"
             );
-
-            check(
-                !samples[0].cpuUsagePercent.has_value(),
-                "First sample should not have CPU usage"
-            );
         }
 
         check(
-            samples[0].metrics.timestamp < samples[0].metrics.timestamp,
+            !samples[0].cpuUsagePercent.has_value(),
+            "First sample should not have CPU usage"
+        );
+
+        check(
+            samples[0].metrics.timestamp < samples[1].metrics.timestamp,
             "Second sample timestamp must be later"
         );
 
@@ -141,7 +141,7 @@ namespace{
         try{
             testCollectMultipleSamples();
             testInvalidSamplingInterval();
-            //testZeroSamples();
+            testZeroSamples();
 
             std::cout << "All ProcessMonitor tests passed!\n";
             return 0;
