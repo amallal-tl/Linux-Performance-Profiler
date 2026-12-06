@@ -32,7 +32,7 @@ int main(int argc, char* argv[]){
             [](const profiler::ProcessSample& sample){
                 std::cout << "PID : " << sample.metrics.pid
                           << " | State : " << sample.metrics.state
-                          << " | CPU " << std::endl;
+                          << " | CPU " ;
                         
                 if (sample.cpuUsagePercent.has_value())
                 {
