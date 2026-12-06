@@ -123,3 +123,13 @@ add_test(
     NAME CpuUsageCalculatorTests
     COMMAND cpu_usage_calculator_tests
 )
+
+add_executable(
+    process_monitor_demo
+    tests/process_monitor_demo.cpp
+)
+
+target_link_libraries(
+    process_monitor_demo
+    PRIVATE profiler_core
+)
