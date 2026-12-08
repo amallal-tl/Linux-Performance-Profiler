@@ -41,4 +41,17 @@ namespace profiler{
             }
         }
     };
+
+    SQLiteConnection::SQLiteConnection(const std::string& databasePath)
+        : impl_(std::make_unique<Impl>(databasePath)){}
+    
+    SQLiteConnection::~SQLiteConnection() = default;
+
+    SQLiteConnection::SQLiteConnection(SQLiteConnection&&) noexcept = default;
+
+    SQLiteConnection& SQLiteConnection::operator=(SQLiteConnection&&) noexcept = default;
+
+    bool SQLiteConnection::isOpen() const noexcept{
+        return impl_ != nullptr && impl_->database != nullptr;
+    }
 }
