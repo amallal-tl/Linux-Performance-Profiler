@@ -122,6 +122,56 @@ namespace profiler{
         impl_->checkBindResult(result);
     }
 
+    std::int64_t SQLiteStatement::columnInt64(int index) const {
+        if (!impl_ || impl_->statement == nullptr) {
+            throw std::logic_error(
+                "Cannot read from an empty SQLite statement"
+            );
+        }
+
+        return static_cast<std::int64_t>(
+            sqlite3_column_int64(impl_->statement, index)
+        );
+    }
+
+    double SQLiteStatement::columnDouble(int index) const {
+        if (!impl_ || impl_->statement == nullptr){
+            throw std::logic_error(
+                "Cannot read from an empty SQLite statement"
+            );
+        }
+
+        return sqlite3_column_double(impl_->statement, index);
+    }
+
+    std::string SQLiteStatement::columnText(int index) const{
+        if (!impl_ || impl_->statement == nullptr){
+            throw std::logic_error(
+                "Cannot read from an empty SQLite statement"
+            );
+        }
+
+        const unsigned char* text =
+            sqlite3_column_text(impl_->statement, index);
+
+        if (text == nullptr){
+            return {};
+        }
+
+        return reinterpret_cast<const char*>(text);
+    }
+
+    bool SQLiteStatement::columnIsNull(int index) const {
+        if (!impl_ || impl_->statement == nullptr){
+            throw std::logic_error(
+                "Cannot inspect an empty SQLite statement"
+            );
+        }
+
+        return sqlite3_column_type(impl_->statement, index)
+            == SQLITE_NULL;
+    }
+
     SQLiteStatement::StepResult SQLiteStatement::step(){
         if(!impl_ || impl_->statement == nullptr){
             throw std::logic_error(

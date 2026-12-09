@@ -31,6 +31,14 @@ namespace profiler{
             void bindDouble(int index, double value);
             void bindText(int index, const std::string& value);
 
+            std::int64_t columnInt64(int index) const;
+
+            double columnDouble(int index) const;
+
+            std::string columnText(int index) const;
+
+            bool columnIsNull(int index) const;
+
             StepResult step();
 
         private:
