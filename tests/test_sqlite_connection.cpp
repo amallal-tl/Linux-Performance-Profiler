@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "profiler/SQLiteConnection.h"
+#include "profiler/SQLiteStatement.h"
 
 namespace
 {
@@ -58,6 +59,31 @@ void testMoveConnection()
     std::cout << "PASSED: testMoveConnection\n\n";
 }
 
+void testCreateTable()
+{
+    std::cout << "Running: testCreateTable\n";
+
+    profiler::SQLiteConnection connection(":memory:");
+
+    profiler::SQLiteStatement statement(
+        connection,
+        "CREATE TABLE process_samples ("
+        "id INTEGER PRIMARY KEY, "
+        "pid INTEGER NOT NULL, "
+        "cpu_usage REAL"
+        ")"
+    );
+
+    const auto result = statement.step();
+
+    check(
+        result == profiler::SQLiteStatement::StepResult::Done,
+        "Expected CREATE TABLE to complete successfully"
+    );
+
+    std::cout << "PASSED: testCreateTable\n\n";
+}
+
 }
 
 int main()
@@ -66,6 +92,7 @@ int main()
     {
         testOpenInMemoryDatabase();
         testMoveConnection();
+        testCreateTable();
 
         std::cout << "All SQLiteConnection tests passed!\n";
         return 0;
