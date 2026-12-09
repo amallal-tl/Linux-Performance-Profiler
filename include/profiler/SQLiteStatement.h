@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <string>
+#include <cstdint>
 
 namespace profiler{
     class SQLiteConnection;
@@ -25,6 +26,10 @@ namespace profiler{
 
             SQLiteStatement(SQLiteStatement&&) noexcept;
             SQLiteStatement& operator=(SQLiteStatement&&) noexcept;
+
+            void bindInt64(int index, std::int64_t value);
+            void bindDouble(int index, double value);
+            void bindText(int index, const std::string& value);
 
             StepResult step();
 

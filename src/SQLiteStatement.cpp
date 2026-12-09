@@ -4,6 +4,8 @@
 #include <sqlite3.h>
 #include <stdexcept>
 #include <utility>
+#include <limits>
+#include <cstdint>
 
 namespace profiler{
     struct SQLiteStatement::Impl{
@@ -40,6 +42,13 @@ namespace profiler{
             }
         }
 
+        void checkBindResult(int result){
+            if(result != SQLITE_OK){
+                const std::string errorMessage = sqlite3_errmsg(sqlite3_db_handle(statement));   
+                throw std::runtime_error("Failed to bind SQLite Statement: " + errorMessage);
+            }
+        }
+
         ~Impl(){
             if(statement != nullptr){
                 sqlite3_finalize(statement);
@@ -56,6 +65,62 @@ namespace profiler{
     SQLiteStatement::SQLiteStatement(SQLiteStatement&&) noexcept = default;
 
     SQLiteStatement& SQLiteStatement::operator=(SQLiteStatement&&) noexcept = default;
+
+    void SQLiteStatement::bindInt64(int index, std::int64_t value){
+        if (!impl_ || impl_->statement == nullptr){
+            throw std::logic_error(
+                "Cannot bind parameter to an empty SQLite statement"
+            );
+        }
+
+        const int result = sqlite3_bind_int64(
+            impl_->statement,
+            index,
+            static_cast<sqlite3_int64>(value)
+        );
+
+        impl_->checkBindResult(result);
+    }
+
+    void SQLiteStatement::bindDouble(int index, double value){
+        if (!impl_ || impl_->statement == nullptr){
+            throw std::logic_error(
+                "Cannot bind parameter to an empty SQLite statement"
+            );
+        }
+
+        const int result = sqlite3_bind_double(
+            impl_->statement,
+            index,
+            value
+        );
+
+        impl_->checkBindResult(result);
+    }
+
+    void SQLiteStatement::bindText(int index, const std::string& value){
+        if (!impl_ || impl_->statement == nullptr){
+            throw std::logic_error(
+                "Cannot bind parameter to an empty SQLite statement"
+            );
+        }
+
+        if (value.size() > static_cast<std::size_t>(std::numeric_limits<int>::max())){
+            throw std::length_error(
+                "SQLite text parameter is too large"
+            );
+        }
+
+        const int result = sqlite3_bind_text(
+            impl_->statement,
+            index,
+            value.data(),
+            static_cast<int>(value.size()),
+            SQLITE_TRANSIENT
+        );
+
+        impl_->checkBindResult(result);
+    }
 
     SQLiteStatement::StepResult SQLiteStatement::step(){
         if(!impl_ || impl_->statement == nullptr){
@@ -84,4 +149,6 @@ namespace profiler{
             "Failed to execute SQLite statement: " + errorMessage
         );
     }
+
+    
 }
