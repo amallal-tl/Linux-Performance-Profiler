@@ -3,7 +3,11 @@
 #include <memory>
 #include <string>
 
+struct sqlite3;
+
 namespace profiler{
+    class SQLiteStatement;
+    
     class SQLiteConnection{
         public:
             explicit SQLiteConnection(const std::string& databasePath);
@@ -23,5 +27,8 @@ namespace profiler{
         private:
             struct Impl;
             std::unique_ptr<Impl> impl_;
+
+            friend class SQLiteStatement;
+            sqlite3* nativeHandle() const noexcept;
     };
 }

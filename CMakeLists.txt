@@ -8,6 +8,8 @@ project(
     LANGUAGES CXX
 )
 
+find_package(SQLite3 REQUIRED)
+
 # --------------------------------------------------
 # Core library
 # --------------------------------------------------
@@ -18,6 +20,8 @@ add_library(
     src/ProcfsReader.cpp
     src/ProcessMonitor.cpp
     src/CpuUsageCalculator.cpp
+    src/SQLiteConnection.cpp
+    src/SQLiteStatement.cpp
 )
 
 target_include_directories(
@@ -36,6 +40,12 @@ set_target_properties(
     profiler_core
     PROPERTIES
     CXX_EXTENSIONS OFF
+)
+
+target_link_libraries(
+    profiler_core
+    PRIVATE
+    SQLite::SQLite3
 )
 
 # --------------------------------------------------
@@ -65,6 +75,7 @@ target_link_libraries(
     profiler
     PRIVATE
     profiler_core
+    SQLite::SQLite3
 )
 
 # --------------------------------------------------
@@ -132,4 +143,21 @@ add_executable(
 target_link_libraries(
     process_monitor_demo
     PRIVATE profiler_core
+)
+
+add_executable(
+    sqlite_connection_tests
+    tests/test_sqlite_connection.cpp
+)
+
+target_link_libraries(
+    sqlite_connection_tests
+    PRIVATE
+    profiler_core
+    SQLite::SQLite3
+)
+
+add_test(
+    NAME SQLiteConnectionTests
+    COMMAND sqlite_connection_tests
 )

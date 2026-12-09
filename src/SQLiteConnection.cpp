@@ -1,3 +1,5 @@
+//Owns the database connection (sqlite3*)
+
 #include <sqlite3.h>
 
 #include <stdexcept>
@@ -53,5 +55,9 @@ namespace profiler{
 
     bool SQLiteConnection::isOpen() const noexcept{
         return impl_ != nullptr && impl_->database != nullptr;
+    }
+
+    sqlite3* SQLiteConnection::nativeHandle() const noexcept{
+        return impl_ != nullptr ? impl_->database : nullptr; 
     }
 }
