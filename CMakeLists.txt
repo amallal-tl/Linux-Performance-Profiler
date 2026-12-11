@@ -16,12 +16,12 @@ find_package(SQLite3 REQUIRED)
 
 add_library(
     profiler_core
-    src/ProcessLauncher.cpp
-    src/ProcfsReader.cpp
-    src/ProcessMonitor.cpp
-    src/CpuUsageCalculator.cpp
-    src/SQLiteConnection.cpp
-    src/SQLiteStatement.cpp
+    src/process/ProcessLauncher.cpp
+    src/process/ProcfsReader.cpp
+    src/process/ProcessMonitor.cpp
+    src/process/CpuUsageCalculator.cpp
+    src/storage/sqlite/SQLiteConnection.cpp
+    src/storage/sqlite/SQLiteStatement.cpp
 )
 
 target_include_directories(
