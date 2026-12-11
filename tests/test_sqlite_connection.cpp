@@ -3,8 +3,8 @@
 #include <stdexcept>
 #include <utility>
 
-#include "profiler/SQLiteConnection.h"
-#include "profiler/SQLiteStatement.h"
+#include "profiler/storage/sqlite/SQLiteConnection.h"
+#include "profiler/storage/sqlite/SQLiteStatement.h"
 
 namespace
 {

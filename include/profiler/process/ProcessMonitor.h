@@ -9,9 +9,9 @@
 #include <memory>
 #include <sys/types.h>
 
-#include "profiler/ProcessSample.h"
-#include "profiler/ProcessMonitor.h"
-#include "profiler/ProcfsReader.h"
+#include "profiler/core/ProcessSample.h"
+#include "profiler/process/ProcessMonitor.h"
+#include "profiler/process/ProcfsReader.h"
 
 namespace profiler{
     

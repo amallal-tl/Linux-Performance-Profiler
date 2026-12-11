@@ -1,8 +1,8 @@
 
-#include "profiler/ProcessMonitor.h"
+#include "profiler/process/ProcessMonitor.h"
 
-#include "profiler/ProcfsReader.h"
-#include "profiler/CpuUsageCalculator.h"
+#include "profiler/process/ProcfsReader.h"
+#include "profiler/process/CpuUsageCalculator.h"
 
 #include <stdexcept>
 #include <thread>
@@ -132,6 +132,7 @@ void ProcessMonitor::monitor(
         ProcessSample sample;
 
         sample.metrics = currentMetrics;
+        sample.collectedAt = std::chrono::system_clock::now();
 
         // 4. Calculate CPU usage if a previous sample exists.
         if (previousMetrics.has_value())

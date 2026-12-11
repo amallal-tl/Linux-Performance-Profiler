@@ -1,4 +1,4 @@
-#include "profiler/ProcfsReader.h"
+#include "profiler/process/ProcfsReader.h"
 
 #include <fstream>
 #include <sstream>

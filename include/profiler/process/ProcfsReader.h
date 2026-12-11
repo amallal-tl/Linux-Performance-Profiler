@@ -1,6 +1,6 @@
 #pragma once
 
-#include "profiler/ProcessMetrics.h"
+#include "profiler/core/ProcessMetrics.h"
 
 namespace profiler{
     class ProcfsReader{

@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <utility>
 
-#include "profiler/SQLiteConnection.h"
+#include "profiler/storage/sqlite/SQLiteConnection.h"
 
 namespace profiler{
     struct SQLiteConnection::Impl{

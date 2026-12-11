@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "profiler/CpuUsageCalculator.h"
+#include "profiler/process/CpuUsageCalculator.h"
 
 namespace
 {

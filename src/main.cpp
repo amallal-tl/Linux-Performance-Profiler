@@ -4,7 +4,7 @@
 #include <vector>
 #include <string>
 
-#include "profiler/ProcessLauncher.h"
+#include "profiler/process/ProcessLauncher.h"
 
 int main()
 {

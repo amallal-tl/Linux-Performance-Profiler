@@ -2,7 +2,7 @@
 
 #include <optional>
 
-#include "profiler/ProcessMetrics.h"
+#include "profiler/core/ProcessMetrics.h"
 
 namespace profiler{
     struct ProcessSample{

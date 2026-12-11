@@ -3,9 +3,9 @@
 #include <iostream>
 #include <stdexcept>
 
-#include "profiler/ProcessMonitor.h"
-#include "profiler/ProcfsReader.h"
-#include "profiler/ProcessSample.h"
+#include "profiler/process/ProcessMonitor.h"
+#include "profiler/process/ProcfsReader.h"
+#include "profiler/core/ProcessSample.h"
 
 int main(int argc, char* argv[]){
     try{

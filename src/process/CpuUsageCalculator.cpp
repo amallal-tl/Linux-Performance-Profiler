@@ -1,5 +1,5 @@
 
-#include "profiler/CpuUsageCalculator.h"
+#include "profiler/process/CpuUsageCalculator.h"
 
 #include <stdexcept>
 

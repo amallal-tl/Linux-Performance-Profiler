@@ -1,15 +1,17 @@
-#include "profiler/SQLiteConnection.h"
-#include "profiler/SQLiteStatement.h"
+#include "profiler/storage/sqlite/SQLiteConnection.h"
+#include "profiler/storage/sqlite/SQLiteStatement.h"
 
 #include <sqlite3.h>
 #include <stdexcept>
 #include <utility>
 #include <limits>
 #include <cstdint>
+#include <string>
 
 namespace profiler{
     struct SQLiteStatement::Impl{
         sqlite3_stmt* statement = nullptr;
+        bool hasCurrentRow = false;
 
         Impl(sqlite3* database, const std::string& sql){
             if(database == nullptr){
@@ -34,11 +36,9 @@ namespace profiler{
                     statement = nullptr;
                 }
 
-                if(statement == nullptr){
-                    throw std::runtime_error(
-                        "Failed to prepare SQLite statement: " + errorMessage
-                    );
-                }
+                throw std::runtime_error(
+                    "Failed to prepare SQLite statement: " + errorMessage
+                );
             }
         }
 
@@ -46,6 +46,21 @@ namespace profiler{
             if(result != SQLITE_OK){
                 const std::string errorMessage = sqlite3_errmsg(sqlite3_db_handle(statement));   
                 throw std::runtime_error("Failed to bind SQLite Statement: " + errorMessage);
+            }
+        }
+
+        void validateColumnAccess(int index) const{
+            if (statement == nullptr){
+                throw std::logic_error("SQLite statement is not available");
+            }
+
+            if (!hasCurrentRow){
+                throw std::logic_error(
+                    "Cannot access columns without a current result row");
+            }
+
+            if (index < 0 || index >= sqlite3_column_count(statement)){
+                throw std::out_of_range("Invalid SQLite column index");
             }
         }
 
@@ -173,32 +188,59 @@ namespace profiler{
     }
 
     SQLiteStatement::StepResult SQLiteStatement::step(){
-        if(!impl_ || impl_->statement == nullptr){
+        if (!impl_ || impl_->statement == nullptr){
             throw std::logic_error(
-                "Cannot execute an empty SQLite Statement"
-            );
+                "Cannot execute an empty SQLite statement");
         }
 
         const int result = sqlite3_step(impl_->statement);
 
-        //SQLITE_ROW: a result row is available.
-        if(result == SQLITE_ROW){
+        if (result == SQLITE_ROW){
+            impl_->hasCurrentRow = true;
             return StepResult::Row;
         }
 
-        //SQLITE_DONE: execution has finished and there are no more rows.
-        if(result == SQLITE_DONE){
+        if (result == SQLITE_DONE){
+            impl_->hasCurrentRow = false;
             return StepResult::Done;
         }
 
-        const std::string errorMessage = sqlite3_errmsg(
-                                            sqlite3_db_handle(impl_->statement)
-                                        );
+        impl_->hasCurrentRow = false;
+
+        const std::string errorMessage =
+            sqlite3_errmsg(sqlite3_db_handle(impl_->statement));
 
         throw std::runtime_error(
-            "Failed to execute SQLite statement: " + errorMessage
-        );
+            "Failed to execute SQLite statement: " + errorMessage);
     }
 
-    
+    void SQLiteStatement::reset(){
+        if (!impl_ || impl_->statement == nullptr){
+            throw std::logic_error(
+                "Cannot reset an empty SQLite statement");
+        }
+
+        const int result = sqlite3_reset(impl_->statement);
+
+        impl_->hasCurrentRow = false;
+
+        if (result != SQLITE_OK){
+            const std::string errorMessage =
+                sqlite3_errmsg(sqlite3_db_handle(impl_->statement));
+
+            throw std::runtime_error(
+                "Failed to reset SQLite statement: " + errorMessage);
+        }
+
+        const int clearResult =
+            sqlite3_clear_bindings(impl_->statement);
+
+        if (clearResult != SQLITE_OK){
+            const std::string errorMessage =
+                sqlite3_errmsg(sqlite3_db_handle(impl_->statement));
+
+            throw std::runtime_error(
+                "Failed to clear SQLite bindings: " + errorMessage);
+        }
+    }
 }

@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "profiler/ProcessResult.h"
+#include "profiler/core/ProcessResult.h"
 
 namespace profiler
 {

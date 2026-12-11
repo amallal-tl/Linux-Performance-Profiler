@@ -3,7 +3,7 @@
 
 #include <unistd.h>
 
-#include "profiler/ProcfsReader.h"
+#include "profiler/process/ProcfsReader.h"
 
 namespace {
     void check(bool condition, const char* message){

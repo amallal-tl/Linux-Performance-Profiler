@@ -41,6 +41,8 @@ namespace profiler{
 
             StepResult step();
 
+            void reset();
+
         private:
             struct Impl;
 

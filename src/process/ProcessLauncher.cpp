@@ -1,6 +1,6 @@
 
-#include "profiler/ProcessLauncher.h"
-#include "profiler/FileDescriptor.h"
+#include "profiler/process/ProcessLauncher.h"
+#include "profiler/process/FileDescriptor.h"
 
 #include <cerrno>
 #include <chrono>
