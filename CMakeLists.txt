@@ -23,6 +23,7 @@ add_library(
     src/storage/sqlite/SQLiteConnection.cpp
     src/storage/sqlite/SQLiteStatement.cpp
     src/storage/sqlite/SQLiteMetricsRepository.cpp
+    src/application/ProfilerService.cpp
 )
 
 target_include_directories(
