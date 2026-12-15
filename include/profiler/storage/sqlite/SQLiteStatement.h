@@ -43,6 +43,8 @@ namespace profiler{
 
             void reset();
 
+            void bindNull(int index);
+
         private:
             struct Impl;
 

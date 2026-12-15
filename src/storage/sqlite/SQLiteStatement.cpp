@@ -187,6 +187,25 @@ namespace profiler{
             == SQLITE_NULL;
     }
 
+    void SQLiteStatement::bindNull(int index){
+        if (!impl_ || impl_->statement == nullptr){
+            throw std::logic_error(
+                "Cannot bind parameter to an empty SQLite statement");
+        }
+
+        const int result =
+            sqlite3_bind_null(impl_->statement, index);
+
+        if (result != SQLITE_OK){
+            const std::string errorMessage =
+                sqlite3_errmsg(
+                    sqlite3_db_handle(impl_->statement));
+
+            throw std::runtime_error(
+                "Failed to bind NULL parameter: " + errorMessage);
+        }
+    }
+
     SQLiteStatement::StepResult SQLiteStatement::step(){
         if (!impl_ || impl_->statement == nullptr){
             throw std::logic_error(

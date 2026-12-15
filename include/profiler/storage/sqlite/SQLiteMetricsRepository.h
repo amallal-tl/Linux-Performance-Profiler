@@ -14,6 +14,6 @@ namespace profiler{
 
         private:
             SQLiteConnection connection_;
-            void initializeScheme();
+            void initializeSchema();
     };
 }

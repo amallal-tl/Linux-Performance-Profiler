@@ -10,7 +10,7 @@
 namespace profiler{
     class MetricsRepository{
         public:
-            virtual ~MetricsRepository();
+            virtual ~MetricsRepository() = default;
             virtual void save(const ProcessSample& sample) = 0;
             virtual std::vector<ProcessSample> loadByPid(pid_t pid) = 0;
     };

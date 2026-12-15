@@ -16,16 +16,18 @@
 namespace profiler{
     
     class ProcfsReader;
+    class MetricsRepository;
 
     class ProcessMonitor{
         public:
             using SampleCallBack = std::function<void(const ProcessSample&)>;
 
-            explicit ProcessMonitor(const ProcfsReader& reader);
+            explicit ProcessMonitor(const ProcfsReader& reader, MetricsRepository* repository = nullptr);
 
             ProcessMonitor(
                 const ProcfsReader& reader,
-                std::uint64_t clockTicksPerSecond
+                std::uint64_t clockTicksPerSecond,
+                MetricsRepository* repository = nullptr
             );
 
             ~ProcessMonitor();

@@ -3,6 +3,7 @@
 
 #include "profiler/process/ProcfsReader.h"
 #include "profiler/process/CpuUsageCalculator.h"
+#include "profiler/storage/MetricsRepository.h"
 
 #include <stdexcept>
 #include <thread>
@@ -40,31 +41,37 @@ struct ProcessMonitor::Impl
 
     CpuUsageCalculator cpuUsageCalculator;
 
+    MetricsRepository* repository = nullptr;
+
     Impl(
         const ProcfsReader& reader,
-        std::uint64_t clockTicksPerSecond
+        std::uint64_t clockTicksPerSecond,
+        MetricsRepository* repository
     )
         : reader(reader),
-          cpuUsageCalculator(clockTicksPerSecond)
+          cpuUsageCalculator(clockTicksPerSecond),
+          repository(repository)
     {
     }
 };
 
 // Constructor using the system's clock tick frequency.
-ProcessMonitor::ProcessMonitor(const ProcfsReader& reader)
-    : ProcessMonitor(reader, getClockTicksPerSecond())
+ProcessMonitor::ProcessMonitor(const ProcfsReader& reader, MetricsRepository* repository)
+    : ProcessMonitor(reader, getClockTicksPerSecond(), repository)
 {
 }
 
 // Constructor allowing an explicit clock tick frequency.
 ProcessMonitor::ProcessMonitor(
     const ProcfsReader& reader,
-    std::uint64_t clockTicksPerSecond
+    std::uint64_t clockTicksPerSecond,
+    MetricsRepository* repository
 )
     : impl_(
         std::make_unique<Impl>(
             reader,
-            clockTicksPerSecond
+            clockTicksPerSecond,
+            repository
         )
     )
 {
@@ -142,6 +149,10 @@ void ProcessMonitor::monitor(
                     *previousMetrics,
                     currentMetrics
                 );
+        }
+
+        if (impl_->repository != nullptr){
+            impl_->repository->save(sample);
         }
 
         // 5. Deliver the complete sample to the caller.
