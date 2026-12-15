@@ -22,6 +22,7 @@ add_library(
     src/process/CpuUsageCalculator.cpp
     src/storage/sqlite/SQLiteConnection.cpp
     src/storage/sqlite/SQLiteStatement.cpp
+    src/storage/sqlite/SQLiteMetricsRepository.cpp
 )
 
 target_include_directories(
