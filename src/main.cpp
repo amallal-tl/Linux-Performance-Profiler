@@ -1,58 +1,61 @@
 
-#include <iostream>
+#include <chrono>
 #include <exception>
-#include <vector>
+#include <iostream>
+#include <stdexcept>
 #include <string>
 
-#include "profiler/process/ProcessLauncher.h"
+#include "profiler/process/ProcfsReader.h"
+#include "profiler/process/ProcessMonitor.h"
+#include "profiler/storage/sqlite/SQLiteMetricsRepository.h"
 
-int main()
+int main(int argc, char* argv[])
 {
     try
     {
-        profiler::ProcessLauncher launcher;
-
-        const std::string executable = "/usr/bin/sleep";
-
-        const std::vector<std::string> arguments = {
-            "sleep",
-            "3"
-        };
-
-        std::cout << "Profiler started\n";
-
-        const profiler::ProcessResult result =
-            launcher.run(executable, arguments);
-
-        std::cout << "\n========== Profiling Result ==========\n";
-
-        std::cout << "Child PID: "
-                  << result.pid << '\n';
-
-        std::cout << "Wall-clock time: "
-                  << result.wallClockTimeSeconds << " seconds\n";
-
-        std::cout << "User CPU time: "
-                  << result.userCpuTimeSeconds << " seconds\n";
-
-        std::cout << "System CPU time: "
-                  << result.systemCpuTimeSeconds << " seconds\n";
-
-        std::cout << "Maximum RSS: "
-                  << result.maximumResidentMemoryMB << " MB\n";
-
-        if (result.exitedNormally)
-        {
-            std::cout << "Exit code: "
-                      << result.exitCode << '\n';
-        }
-        else if (result.terminatedBySignal)
-        {
-            std::cout << "Terminated by signal: "
-                      << result.terminatingSignal << '\n';
+        if(argc != 2){
+            std::cerr << "Usage profiler <PID>" << std::endl;
+            return 1;
         }
 
-        std::cout << "======================================\n";
+        std::cout << "======================================" << std::endl;
+
+        const long parsePid = std::stol(argv[1]);
+
+        if(parsePid <= 0){
+            throw std::invalid_argument("PID must be positive");
+        }
+
+        const pid_t pid = static_cast<pid_t>(parsePid);
+
+        //Create database repository
+        profiler::SQLiteMetricsRepository repository("metrics.db");
+
+        profiler::ProcfsReader reader;
+
+        profiler::ProcessMonitor monitor(reader, &repository);
+
+        std::cout << "Monitoring PID: " << pid << std::endl;
+        std::cout << "Database: metrics.db\n\n";
+
+        monitor.monitor(pid,
+                        std::chrono::milliseconds(1000),
+                        10,
+                        [](const profiler::ProcessSample& sample){
+                            std::cout << "PID: " << sample.metrics.pid 
+                            << " | Threads: " << sample.metrics.threadCount;
+
+                            if(sample.cpuUsagePercent.has_value()){
+                                std::cout << " | CPU: "
+                                << *sample.cpuUsagePercent << "%";
+                            } else {
+                                std::cout << " | CPU: N/A";
+                            }                            
+                            std::cout << std::endl;
+                        });
+                        
+        std::cout << "\nMonitoring completed successfully.\n";
+
     }
     catch (const std::exception& exception)
     {
